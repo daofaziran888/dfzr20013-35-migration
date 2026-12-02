@@ -10,6 +10,7 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from app.config import settings
 from app.routers import ROUTERS
+from app.services.migration import migration_service
 from app.store import store
 
 app = FastAPI(title="婚庆策划执行平台", version="1.0.0")
@@ -21,6 +22,10 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
+# 上线即留存旧库导出包（幂等）：K1/K2 原金额、签署记录与 P07 原始导入
+# 始终可通过 /api/migration/archive 原样查询；迁移动作本身由接口/页面触发。
+migration_service.ensure_source_archived()
 
 @app.get("/api/health")
 def health() -> dict[str, object]:
